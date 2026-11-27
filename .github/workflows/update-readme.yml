@@ -1,0 +1,47 @@
+# Daily README refresh from the public SMSHub site (https://smshub.lol/).
+# The job runs scripts/update_readme.py, which updates prices, validity
+# windows, and other stated facts in README.md and README.en.md, then
+# upserts a dated CHANGELOG.md entry (Asia/Shanghai) and commits.
+# If the official site cannot be fetched or parsed, the script exits
+# non-zero and leaves the existing README files untouched.
+name: Update README from official site
+
+on:
+  # 01:00 UTC is 09:00 in Asia/Shanghai (Beijing morning).
+  schedule:
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh README facts from smshub.lol
+        env:
+          TZ: Asia/Shanghai
+        run: python scripts/update_readme.py
+
+      - name: Commit and push if the files changed
+        env:
+          TZ: Asia/Shanghai
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md README.en.md CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+            exit 0
+          fi
+          git commit -m "docs: refresh README from smshub.lol ($(date +%F))"
+          git push
