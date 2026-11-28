@@ -4,6 +4,13 @@ Dates use Asia/Shanghai. A daily GitHub Action (`scripts/update_readme.py`) chec
 
 日期按 Asia/Shanghai。每日 GitHub Action 会核对官网公开信息并追加记录；若价格与项目无变化，也会写明当日已核对。
 
+## 2026-11-28
+
+- 已核对官网（https://smshub.lol/），在售项目、价格、有效期与公开统计数据无变化。
+- Checked the official site (https://smshub.lol/); listed products, prices, validity windows, and published stats are unchanged.
+- 当前在售 5 条美国（+1）专线 / Current US (+1) lines: ChatGPT / Codex 专属接码 ¥9.90/次（2–10 天（长效））；Claude 专属接码 ¥9.90/次（21–30 天（长效））；Gmail / Google / YouTube ¥15.80/次（2–91 天（长效））；Instagram ¥12.80/次（20–30 天（长效））；Facebook ¥15.80/次（31–90 天（长效））。
+- 官网统计 / Official stats: 发号响应速度 1.2s，实卡通过率 99.6%，99.6% SLA。
+
 ## 2026-11-27
 
 - 按产品说明重写中英文 README：准确说明 SMSHub 是什么、提供的服务、使用流程、每笔订单支持 3 次换号（取号满 5 分钟且未收到验证码时可换）、取不到号或换号用尽仍未收到验证码可申请退款、支持的项目、长效期内支持多次收码，并保留常见问题；删除「本仓库如何每日更新」介绍。
