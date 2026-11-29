@@ -23,7 +23,7 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-11-28 (Asia/Shanghai), the homepage lists 5 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-11-29 (Asia/Shanghai), the homepage lists 7 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
@@ -31,9 +31,11 @@ As of 2026-11-28 (Asia/Shanghai), the homepage lists 5 dedicated US (+1) long-li
 | --- | --- | --- | --- |
 | ChatGPT / Codex Dedicated Phone Verification | United States (+1) | 2–10 days (long-life) | ¥9.90 / each |
 | Claude Dedicated Phone Verification | United States (+1) | 21–30 days (long-life) | ¥9.90 / each |
-| Gmail / Google / YouTube | United States (+1) | 2–91 days (long-life) | ¥15.80 / each |
+| Gmail / Google / YouTube | United States (+1) | 2–91 days (long-life) | ¥12.80 / each |
 | Instagram | United States (+1) | 20–30 days (long-life) | ¥12.80 / each |
-| Facebook | United States (+1) | 31–90 days (long-life) | ¥15.80 / each |
+| Facebook | United States (+1) | 31–90 days (long-life) | ¥12.80 / each |
+| Stripe | United States (+1) | 2–15 days (long-life) | ¥18.80 / each |
+| TikTok | United States (+1) | 16–30 days (long-life) | ¥9.90 / each |
 <!-- SMSHUB:PRODUCTS_TABLE:END -->
 
 Prices and validity windows are those shown on the [official site](https://smshub.lol/) at the time of writing.
