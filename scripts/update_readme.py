@@ -38,22 +38,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MARKER = "<!-- SMSHUB:{name}:{edge} -->"
 
-# Official card titles appear as React children strings, not as i18n "meta"
-# defaults (those can be stale, e.g. a 21–30 day template on ChatGPT).
-TITLE_CHILD_RE = re.compile(
-    r'"children":"(('
-    r"ChatGPT / Codex [^\"\\]+"
-    r"|Claude (?:专属接码|Dedicated Phone Verification)"
-    r"|Gmail\s*/\s*Google\s*/\s*You[Tt]ube[^\"]*"
-    r"|Instagram[^\"]*"
-    r"|Facebook[^\"]*"
-    r'))"'
-)
+# Product cards are discovered from streamed React children next to each
+# saleOfferId. Do not hard-code brand names — the homepage may add or remove
+# lines without a script change.
 VALID_CHILD_ZH_RE = re.compile(r'"children":"(\d+\s*[–-]\s*\d+\s*天（长效）)"')
 VALID_CHILD_EN_RE = re.compile(
     r'"children":"(\d+\s*[–-]\s*\d+\s*days\s*\(long-life\))"', re.I
 )
 RANGE_RE = re.compile(r"(\d+)\s*[–-]\s*(\d+)")
+CHILDREN_RE = re.compile(r'"children":"([^"]{1,120})"')
+SMS_LABEL = {"zh": "SMS 接码", "en": "SMS verification"}
 
 
 class FetchError(Exception):
@@ -152,24 +146,6 @@ def unique_offer_ids(rsc: str) -> list[str]:
     return ids
 
 
-def prices_by_offer_id(rsc: str) -> dict[str, str]:
-    prices: dict[str, str] = {}
-    for match in re.finditer(r'"saleOfferId":"([^"]+)"', rsc):
-        window = rsc[max(0, match.start() - 500) : match.start()]
-        found = re.findall(r"¥([0-9]+(?:\.[0-9]+)?)", window)
-        if found:
-            prices[match.group(1)] = f"¥{found[-1]}"
-    return prices
-
-
-def brand_of(title: str) -> str | None:
-    lowered = title.lower()
-    for brand in ("chatgpt", "claude", "gmail", "instagram", "facebook"):
-        if brand in lowered:
-            return brand
-    return None
-
-
 def normalize_range(text: str, lang: str) -> str:
     match = RANGE_RE.search(text)
     if not match:
@@ -187,37 +163,93 @@ def display_title(raw: str, lang: str) -> str:
         "",
         title,
         flags=re.I,
-    ).strip()
+    ).strip(" -–—")
     title = title.replace("Youtube", "YouTube")
     title = re.sub(r"Gmail\s*/\s*Google\s*/\s*YouTube", "Gmail / Google / YouTube", title)
     return title
 
 
-def child_titles(rsc: str) -> list[tuple[str, str, int]]:
-    found: list[tuple[str, str, int]] = []
-    seen: set[str] = set()
-    for match in TITLE_CHILD_RE.finditer(rsc):
-        raw = match.group(1)
-        brand = brand_of(raw)
-        if not brand or brand in seen:
-            continue
-        # Skip demo snippets such as a bare "ChatGPT" tickertape line.
-        if brand == "chatgpt" and "Codex" not in raw:
-            continue
-        if brand == "claude" and "专属" not in raw and "Dedicated" not in raw:
-            continue
-        seen.add(brand)
-        found.append((brand, raw, match.start()))
-    return found
+def product_key(title: str) -> str:
+    """Stable-ish key for logs; matching across locales uses offer_id."""
+    cleaned = display_title(title, "zh").lower()
+    cleaned = re.sub(r"[^a-z0-9\u4e00-\u9fff]+", "-", cleaned).strip("-")
+    return cleaned or "product"
 
 
-def nearby_validity(rsc: str, start: int, end: int, lang: str) -> str | None:
-    window = rsc[start:end]
+def is_product_title(text: str, lang: str) -> bool:
+    value = text.strip()
+    if len(value) < 2 or len(value) > 80:
+        return False
+    if value in {SMS_LABEL["zh"], SMS_LABEL["en"], "✓", "/ 次", "/ each"}:
+        return False
+    if value.startswith("¥") or re.fullmatch(r"\d+", value):
+        return False
+    if "美国" in value or "United States" in value or value.upper() == "US (+1)":
+        return False
+    if "长效" in value or "long-life" in value.lower():
+        return False
+    if "独享" in value or "付款后" in value:
+        return False
+    if re.search(r"\b(private|after payment|seconds after)\b", value, re.I):
+        return False
+    if re.search(r"\d+\s*个接码", value) or re.search(r"\d+\s*dedicated lines", value, re.I):
+        return False
+    # Require a bit of product-looking content (letters / CJK), not just punctuation.
+    if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
+        return False
+    return True
+
+
+def offer_positions(rsc: str, offer_id: str) -> list[int]:
+    return [
+        match.start()
+        for match in re.finditer(
+            rf'"saleOfferId":"{re.escape(offer_id)}"',
+            rsc,
+        )
+    ]
+
+
+def title_for_offer(rsc: str, offer_id: str, lang: str) -> str:
+    positions = offer_positions(rsc, offer_id)
+    if not positions:
+        raise ParseError(f"missing positions for offer {offer_id}")
+    pos = positions[0]
+    window = rsc[max(0, pos - 250) : pos + 900]
+    children = [match.group(1) for match in CHILDREN_RE.finditer(window)]
+    sms = SMS_LABEL[lang]
+    if sms in children:
+        for child in children[children.index(sms) + 1 :]:
+            if is_product_title(child, lang):
+                return child
+    for child in children:
+        if is_product_title(child, lang):
+            return child
+    raise ParseError(f"no product title found for offer {offer_id} on the {lang} homepage")
+
+
+def validity_for_offer(rsc: str, offer_id: str, title: str, lang: str) -> str | None:
+    # Titles often embed the window ("TikTok 16-30天"); prefer that over a
+    # nearby streamed badge, which can belong to another card.
+    if RANGE_RE.search(title):
+        return normalize_range(title, lang)
+    positions = offer_positions(rsc, offer_id)
     pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
-    match = pattern.search(window)
+    pos = positions[0]
+    match = pattern.search(rsc[pos : pos + 900])
     if match:
         return normalize_range(match.group(1), lang)
-    # Title itself may include "2-91天" / "(2-91 days)"
+    return None
+
+
+def price_for_offer(rsc: str, offer_id: str) -> str | None:
+    for pos in offer_positions(rsc, offer_id):
+        ahead = re.search(r"¥([0-9]+(?:\.[0-9]+)?)", rsc[pos : pos + 700])
+        if ahead:
+            return f"¥{ahead.group(1)}"
+        behind = re.findall(r"¥([0-9]+(?:\.[0-9]+)?)", rsc[max(0, pos - 500) : pos])
+        if behind:
+            return f"¥{behind[-1]}"
     return None
 
 
@@ -233,39 +265,20 @@ def all_validity_badges(rsc: str, lang: str) -> list[str]:
 
 def parse_products(rsc: str, lang: str) -> list[dict]:
     ids = unique_offer_ids(rsc)
-    prices = prices_by_offer_id(rsc)
-    titles = child_titles(rsc)
-    if not titles:
-        raise ParseError(f"no product titles parsed from the {lang} homepage")
     if not ids:
         raise ParseError(f"no sale offers parsed from the {lang} homepage")
-    if len(titles) != len(ids):
-        raise ParseError(
-            f"{lang} homepage title count ({len(titles)}) "
-            f"does not match offer count ({len(ids)})"
-        )
 
     rows: list[dict] = []
-    for index, (brand, raw, pos) in enumerate(titles):
-        next_pos = titles[index + 1][2] if index + 1 < len(titles) else pos + 800
-        # Only look a short distance past the title so a later streamed
-        # sibling card cannot donate its badge. Claude's badge often
-        # arrives late and is filled in from leftovers below.
-        window_end = min(next_pos, pos + 800)
-        validity = nearby_validity(rsc, pos, window_end, lang)
-        if validity is None:
-            validity_from_title = RANGE_RE.search(raw)
-            if validity_from_title:
-                validity = normalize_range(raw, lang)
-        offer_id = ids[index]
-        price = prices.get(offer_id)
+    for offer_id in ids:
+        raw_title = title_for_offer(rsc, offer_id, lang)
+        price = price_for_offer(rsc, offer_id)
         if not price:
-            raise ParseError(f"no price found for offer {offer_id} ({raw})")
+            raise ParseError(f"no price found for offer {offer_id} ({raw_title})")
         rows.append(
             {
-                "brand": brand,
-                "title": display_title(raw, lang),
-                "validity": validity,
+                "brand": product_key(raw_title),
+                "title": display_title(raw_title, lang),
+                "validity": validity_for_offer(rsc, offer_id, raw_title, lang),
                 "price": price,
                 "offer_id": offer_id,
             }
@@ -274,6 +287,7 @@ def parse_products(rsc: str, lang: str) -> list[dict]:
     used = {row["validity"] for row in rows if row["validity"]}
     leftover = [badge for badge in all_validity_badges(rsc, lang) if badge not in used]
     missing = [row for row in rows if not row["validity"]]
+    # Some cards (historically Claude) stream the validity badge late.
     if len(missing) == 1 and len(leftover) == 1:
         missing[0]["validity"] = leftover[0]
     elif missing:
@@ -306,17 +320,21 @@ def collect_facts(zh_html: str, en_html: str, checked_on: str) -> SiteFacts:
     zh_rows = parse_products(zh_rsc, "zh")
     en_rows = parse_products(en_rsc, "en")
     if len(zh_rows) != len(en_rows):
-        raise ParseError("Chinese and English product lists have different lengths")
+        raise ParseError(
+            "Chinese and English product lists have different lengths: "
+            f"{len(zh_rows)} vs {len(en_rows)}"
+        )
 
-    en_by_brand = {row["brand"]: row for row in en_rows}
+    en_by_id = {row["offer_id"]: row for row in en_rows}
+    if set(en_by_id) != {row["offer_id"] for row in zh_rows}:
+        raise ParseError("Chinese and English saleOfferId sets do not match")
+
     products: list[Product] = []
     for zh_row in zh_rows:
-        en_row = en_by_brand.get(zh_row["brand"])
-        if not en_row:
-            raise ParseError(f"no English title for {zh_row['brand']}")
+        en_row = en_by_id[zh_row["offer_id"]]
         if zh_row["price"] != en_row["price"]:
             raise ParseError(
-                f"price mismatch for {zh_row['brand']}: "
+                f"price mismatch for {zh_row['title']} ({zh_row['offer_id']}): "
                 f"{zh_row['price']} vs {en_row['price']}"
             )
         products.append(
