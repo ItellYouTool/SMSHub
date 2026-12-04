@@ -26,6 +26,9 @@ Dates use Asia/Shanghai. A daily GitHub Action (`scripts/update_readme.py`) chec
     - `| Telegram | 美国（+1） | 61–92 天（长效） | ¥29.90/次 |`
 - 当前在售 8 条美国（+1）专线 / Current US (+1) lines: ChatGPT / Codex 专属接码 ¥9.90/次（2–10 天（长效））；Claude 专属接码 ¥9.90/次（21–30 天（长效））；Gmail / Google / YouTube ¥9.90/次（2–91 天（长效））；Instagram ¥9.90/次（20–30 天（长效））；Facebook ¥9.90/次（31–90 天（长效））；Stripe ¥18.80/次（2–15 天（长效））；TikTok ¥9.90/次（16–30 天（长效））；Telegram ¥29.90/次（61–92 天（长效））。
 - 官网统计 / Official stats: 发号响应速度 1.2s，实卡通过率 99.6%，99.6% SLA。
+- 已核对官网（https://smshub.lol/），在售项目、价格、有效期与公开统计数据无变化。
+- Checked the official site (https://smshub.lol/); listed products, prices, validity windows, and published stats are unchanged.
+
 
 ## 2026-12-03
 
