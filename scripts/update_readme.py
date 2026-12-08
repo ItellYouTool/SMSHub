@@ -38,16 +38,18 @@ ROOT = Path(__file__).resolve().parents[1]
 
 MARKER = "<!-- SMSHUB:{name}:{edge} -->"
 
-# Product cards are discovered from streamed React children next to each
-# saleOfferId. Do not hard-code brand names — the homepage may add or remove
-# lines without a script change.
+# Product cards are discovered from saleOfferId + returnPath, then matched to
+# the card link with the same path. Do not hard-code brand names — the
+# homepage may add or remove lines without a script change.
 VALID_CHILD_ZH_RE = re.compile(r'"children":"(\d+\s*[–-]\s*\d+\s*天（长效）)"')
 VALID_CHILD_EN_RE = re.compile(
     r'"children":"(\d+\s*[–-]\s*\d+\s*days\s*\(long-life\))"', re.I
 )
 RANGE_RE = re.compile(r"(\d+)\s*[–-]\s*(\d+)")
-CHILDREN_RE = re.compile(r'"children":"([^"]{1,120})"')
-SMS_LABEL = {"zh": "SMS 接码", "en": "SMS verification"}
+PRODUCT_LINK_RE = re.compile(
+    r'(?:^|\n)([0-9a-f]+):\["\$","\$L[0-9a-f]+",null,\{[^}\n]*'
+    r'"href":"([^"]+)"[^}\n]*"children":"([^"]+)"'
+)
 
 
 class FetchError(Exception):
@@ -135,17 +137,6 @@ def extract_rsc(html: str) -> str:
     return "".join(combined)
 
 
-def unique_offer_ids(rsc: str) -> list[str]:
-    ids: list[str] = []
-    seen: set[str] = set()
-    for match in re.finditer(r'"saleOfferId":"([^"]+)"', rsc):
-        offer_id = match.group(1)
-        if offer_id not in seen:
-            seen.add(offer_id)
-            ids.append(offer_id)
-    return ids
-
-
 def normalize_range(text: str, lang: str) -> str:
     match = RANGE_RE.search(text)
     if not match:
@@ -176,121 +167,103 @@ def product_key(title: str) -> str:
     return cleaned or "product"
 
 
-def is_product_title(text: str, lang: str) -> bool:
-    value = text.strip()
-    if len(value) < 2 or len(value) > 80:
-        return False
-    if value in {SMS_LABEL["zh"], SMS_LABEL["en"], "✓", "/ 次", "/ each"}:
-        return False
-    if value.startswith("¥") or re.fullmatch(r"\d+", value):
-        return False
-    if "美国" in value or "United States" in value or value.upper() == "US (+1)":
-        return False
-    if "长效" in value or "long-life" in value.lower():
-        return False
-    if "独享" in value or "付款后" in value:
-        return False
-    if re.search(r"\b(private|after payment|seconds after)\b", value, re.I):
-        return False
-    if re.search(r"\d+\s*个接码", value) or re.search(r"\d+\s*dedicated lines", value, re.I):
-        return False
-    # Require a bit of product-looking content (letters / CJK), not just punctuation.
-    if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
-        return False
-    return True
+def normalize_product_path(href: str) -> str | None:
+    """Map /chatgpt and /en/chatgpt onto the same card path."""
+    match = re.fullmatch(r"/(?:en/)?([a-z0-9-]+)", href.strip())
+    if not match:
+        return None
+    return "/" + match.group(1)
 
 
-def offer_positions(rsc: str, offer_id: str) -> list[int]:
-    return [
-        match.start()
-        for match in re.finditer(
-            rf'"saleOfferId":"{re.escape(offer_id)}"',
-            rsc,
+def product_links(rsc: str) -> dict[str, tuple[str, str]]:
+    """path -> (flight id, raw title) from the card heading links."""
+    found: dict[str, tuple[str, str]] = {}
+    for match in PRODUCT_LINK_RE.finditer(rsc):
+        path = normalize_product_path(match.group(2))
+        title = match.group(3).strip()
+        if not path or not title or path in found:
+            continue
+        if title in {"返回首页", "Back to home"}:
+            continue
+        found[path] = (match.group(1), title)
+    return found
+
+
+def offer_cards(rsc: str) -> list[dict[str, str]]:
+    """Unique sale offers in homepage order, with path and price."""
+    cards: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for match in re.finditer(r'"saleOfferId":"([^"]+)"', rsc):
+        offer_id = match.group(1)
+        if offer_id in seen:
+            continue
+        window = rsc[match.start() : match.start() + 280]
+        path_match = re.search(r'"returnPath":"([^"]+)"', window)
+        path = normalize_product_path(path_match.group(1)) if path_match else None
+        if not path:
+            continue
+        behind = re.findall(
+            r"¥([0-9]+(?:\.[0-9]+)?)",
+            rsc[max(0, match.start() - 400) : match.start()],
         )
-    ]
+        if not behind:
+            continue
+        seen.add(offer_id)
+        cards.append({"offer_id": offer_id, "path": path, "price": f"¥{behind[-1]}"})
+    return cards
 
 
-def title_for_offer(rsc: str, offer_id: str, lang: str) -> str:
-    positions = offer_positions(rsc, offer_id)
-    if not positions:
-        raise ParseError(f"missing positions for offer {offer_id}")
-    pos = positions[0]
-    window = rsc[max(0, pos - 250) : pos + 900]
-    children = [match.group(1) for match in CHILDREN_RE.finditer(window)]
-    sms = SMS_LABEL[lang]
-    if sms in children:
-        for child in children[children.index(sms) + 1 :]:
-            if is_product_title(child, lang):
-                return child
-    for child in children:
-        if is_product_title(child, lang):
-            return child
-    raise ParseError(f"no product title found for offer {offer_id} on the {lang} homepage")
-
-
-def validity_for_offer(rsc: str, offer_id: str, title: str, lang: str) -> str | None:
-    # Titles often embed the window ("TikTok 16-30天"); prefer that over a
-    # nearby streamed badge, which can belong to another card.
+def validity_for_card(rsc: str, flight_id: str, title: str, lang: str) -> str | None:
+    pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
+    marker = f'"children":"$L{flight_id}"'
+    pos = rsc.find(marker)
+    if pos >= 0:
+        window = rsc[pos : pos + 800]
+        inline = pattern.search(window)
+        if inline:
+            return normalize_range(inline.group(1), lang)
+        for ref in re.findall(r"\$L([0-9a-f]+)", window):
+            flight = re.search(rf"(?:^|\n){re.escape(ref)}:(.+)", rsc)
+            if not flight:
+                continue
+            nested = pattern.search(flight.group(1)[:300])
+            if nested:
+                return normalize_range(nested.group(1), lang)
     if RANGE_RE.search(title):
         return normalize_range(title, lang)
-    positions = offer_positions(rsc, offer_id)
-    pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
-    pos = positions[0]
-    match = pattern.search(rsc[pos : pos + 900])
-    if match:
-        return normalize_range(match.group(1), lang)
     return None
-
-
-def price_for_offer(rsc: str, offer_id: str) -> str | None:
-    for pos in offer_positions(rsc, offer_id):
-        ahead = re.search(r"¥([0-9]+(?:\.[0-9]+)?)", rsc[pos : pos + 700])
-        if ahead:
-            return f"¥{ahead.group(1)}"
-        behind = re.findall(r"¥([0-9]+(?:\.[0-9]+)?)", rsc[max(0, pos - 500) : pos])
-        if behind:
-            return f"¥{behind[-1]}"
-    return None
-
-
-def all_validity_badges(rsc: str, lang: str) -> list[str]:
-    pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
-    badges: list[str] = []
-    for match in pattern.finditer(rsc):
-        value = normalize_range(match.group(1), lang)
-        if value not in badges:
-            badges.append(value)
-    return badges
 
 
 def parse_products(rsc: str, lang: str) -> list[dict]:
-    ids = unique_offer_ids(rsc)
-    if not ids:
+    cards = offer_cards(rsc)
+    links = product_links(rsc)
+    if not cards:
         raise ParseError(f"no sale offers parsed from the {lang} homepage")
+    if not links:
+        raise ParseError(f"no product titles parsed from the {lang} homepage")
 
     rows: list[dict] = []
-    for offer_id in ids:
-        raw_title = title_for_offer(rsc, offer_id, lang)
-        price = price_for_offer(rsc, offer_id)
-        if not price:
-            raise ParseError(f"no price found for offer {offer_id} ({raw_title})")
+    for card in cards:
+        link = links.get(card["path"])
+        if not link:
+            raise ParseError(
+                f"no product title found for offer {card['offer_id']} "
+                f"({card['path']}) on the {lang} homepage"
+            )
+        flight_id, raw_title = link
+        validity = validity_for_card(rsc, flight_id, raw_title, lang)
         rows.append(
             {
                 "brand": product_key(raw_title),
                 "title": display_title(raw_title, lang),
-                "validity": validity_for_offer(rsc, offer_id, raw_title, lang),
-                "price": price,
-                "offer_id": offer_id,
+                "validity": validity,
+                "price": card["price"],
+                "offer_id": card["offer_id"],
             }
         )
 
-    used = {row["validity"] for row in rows if row["validity"]}
-    leftover = [badge for badge in all_validity_badges(rsc, lang) if badge not in used]
     missing = [row for row in rows if not row["validity"]]
-    # Some cards (historically Claude) stream the validity badge late.
-    if len(missing) == 1 and len(leftover) == 1:
-        missing[0]["validity"] = leftover[0]
-    elif missing:
+    if missing:
         raise ParseError(
             f"{lang} products missing a validity window: "
             + ", ".join(row["title"] for row in missing)
