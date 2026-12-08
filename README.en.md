@@ -23,7 +23,7 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-12-06 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-12-08 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
