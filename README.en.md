@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-11 18:58 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-12 00:23 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -24,7 +24,7 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-12-11 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-12-12 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
