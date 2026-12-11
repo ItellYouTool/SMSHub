@@ -2,8 +2,9 @@
 # The job runs scripts/update_readme.py, which updates prices, validity
 # windows, and other stated facts in README.md and README.en.md, then
 # upserts a dated CHANGELOG.md entry (Asia/Shanghai) and commits.
-# When nothing changed, it still pushes an empty commit so the repository
-# "Updated" time stays fresh for GitHub recently-updated sorting.
+# Every successful run rewrites a hidden check time in the READMEs, so
+# GitHub's file clock and repository Updated time move even when prices
+# are unchanged. An empty commit is only a fallback.
 # If the official site cannot be fetched or parsed, the script exits
 # non-zero and leaves the existing README files untouched.
 name: Update README from official site

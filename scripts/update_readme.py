@@ -37,6 +37,7 @@ TZ = ZoneInfo("Asia/Shanghai")
 ROOT = Path(__file__).resolve().parents[1]
 
 MARKER = "<!-- SMSHUB:{name}:{edge} -->"
+CHECKED_RE = re.compile(r"<!-- SMSHUB:CHECKED .*? -->\n?")
 
 # Product cards are discovered from saleOfferId + returnPath, then matched to
 # the card link with the same path. Do not hard-code brand names — the
@@ -427,6 +428,21 @@ def replace_block(text: str, name: str, content: str, path: Path) -> str:
     return pattern.sub(replacement, text, count=1)
 
 
+def stamp_checked(path: Path, checked_at: str) -> None:
+    """Rewrite a hidden timestamp so GitHub's README commit time moves.
+
+    An empty commit updates push time only. The file clock and the
+    repository Updated field follow the last commit that edits the file.
+    """
+    stamp = f"<!-- SMSHUB:CHECKED {checked_at} -->\n"
+    text = path.read_text(encoding="utf-8")
+    if CHECKED_RE.search(text):
+        text = CHECKED_RE.sub(stamp, text, count=1)
+    else:
+        text = stamp + text
+    path.write_text(text, encoding="utf-8")
+
+
 def update_readme(path: Path, blocks: dict[str, str]) -> bool:
     original = path.read_text(encoding="utf-8")
     updated = original
@@ -542,6 +558,7 @@ def main() -> int:
     args = parser.parse_args()
 
     checked_on = datetime.now(TZ).strftime("%Y-%m-%d")
+    checked_at = datetime.now(TZ).strftime("%Y-%m-%d %H:%M Asia/Shanghai")
     zh_url = args.base_url.rstrip("/") + "/"
     en_url = args.base_url.rstrip("/") + "/en"
 
@@ -599,6 +616,8 @@ def main() -> int:
         log("Stopped before writing CHANGELOG.md.")
         return 1
 
+    stamp_checked(zh_readme, checked_at)
+    stamp_checked(en_readme, checked_at)
     upsert_changelog(changelog, checked_on, describe_changes(old_rows, facts))
     log(f"updated README.md, README.en.md, and CHANGELOG.md for {checked_on}")
     return 0
