@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-12 00:23 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-12 18:06 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -30,7 +30,7 @@ As of 2026-12-12 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-li
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
 | Project | Region | Validity | Price |
 | --- | --- | --- | --- |
-| ChatGPT / Codex Dedicated Phone Verification | United States (+1) | 2–10 days (long-life) | ¥9.90 / each |
+| ChatGPT / Codex Dedicated SMS Verification | United States (+1) | 2–20 days (long-life) | ¥9.90 / each |
 | Claude Dedicated Phone Verification | United States (+1) | 21–30 days (long-life) | ¥9.90 / each |
 | Gmail / Google / YouTube | United States (+1) | 2–91 days (long-life) | ¥9.90 / each |
 | Instagram | United States (+1) | 20–30 days (long-life) | ¥9.90 / each |
