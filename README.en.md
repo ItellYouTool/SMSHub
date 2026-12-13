@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-12 18:06 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-13 13:13 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -24,7 +24,7 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-12-12 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-12-13 (Asia/Shanghai), the homepage lists 9 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
@@ -33,6 +33,7 @@ As of 2026-12-12 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-li
 | ChatGPT / Codex Dedicated SMS Verification | United States (+1) | 2–20 days (long-life) | ¥9.90 / each |
 | Claude Dedicated Phone Verification | United States (+1) | 21–30 days (long-life) | ¥9.90 / each |
 | Gmail / Google / YouTube | United States (+1) | 2–91 days (long-life) | ¥9.90 / each |
+| Apple | United States (+1) | 11–20 days (long-life) | ¥12.90 / each |
 | Instagram | United States (+1) | 20–30 days (long-life) | ¥9.90 / each |
 | Facebook | United States (+1) | 31–90 days (long-life) | ¥9.90 / each |
 | Stripe | United States (+1) | 2–15 days (long-life) | ¥18.80 / each |
