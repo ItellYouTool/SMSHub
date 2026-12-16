@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-16 09:43 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-16 16:55 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
