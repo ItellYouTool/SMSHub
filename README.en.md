@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-17 15:16 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-17 22:26 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -24,7 +24,7 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-12-17 (Asia/Shanghai), the homepage lists 9 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-12-17 (Asia/Shanghai), the homepage lists 8 dedicated US (+1) long-life, auto-receive lines, billed per use. Each line is described as a private, high-quality US route: numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
@@ -38,7 +38,6 @@ As of 2026-12-17 (Asia/Shanghai), the homepage lists 9 dedicated US (+1) long-li
 | Facebook | United States (+1) | 31–90 days (long-life) | ¥9.90 / each |
 | Stripe | United States (+1) | 2–15 days (long-life) | ¥18.80 / each |
 | TikTok | United States (+1) | 16–30 days (long-life) | ¥9.90 / each |
-| Telegram | United States (+1) | 61–92 days (long-life) | ¥29.90 / each |
 <!-- SMSHUB:PRODUCTS_TABLE:END -->
 
 Prices and validity windows are those shown on the [official site](https://smshub.lol/) at the time of writing.
