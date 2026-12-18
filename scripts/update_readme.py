@@ -39,14 +39,29 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- SMSHUB:{name}:{edge} -->"
 CHECKED_RE = re.compile(r"<!-- SMSHUB:CHECKED .*? -->\n?")
 
-# Product cards are discovered from saleOfferId + returnPath, then matched to
-# the card link with the same path. Do not hard-code brand names — the
-# homepage may add or remove lines without a script change.
-VALID_CHILD_ZH_RE = re.compile(r'"children":"(\d+\s*[–-]\s*\d+\s*天（长效）)"')
+# Product cards are discovered from homepage <li saleOfferId> blocks.
+# Do not hard-code brand names — the page may add short-life / long-life
+# lines without a script change.
+VALID_CHILD_ZH_RE = re.compile(
+    r'"children":"('
+    r"\d+\s*[–-]\s*\d+\s*天（长效）"
+    r"|\d+\s*分钟（短效）"
+    r')"'
+)
 VALID_CHILD_EN_RE = re.compile(
-    r'"children":"(\d+\s*[–-]\s*\d+\s*days\s*\(long-life\))"', re.I
+    r'"children":"('
+    r"\d+\s*[–-]\s*\d+\s*days\s*\(long-life\)"
+    r"|\d+\s*min\s*\(short-life\)"
+    r')"',
+    re.I,
 )
 RANGE_RE = re.compile(r"(\d+)\s*[–-]\s*(\d+)")
+MINUTE_RE = re.compile(r"(\d+)\s*(?:分钟（短效）|min\s*\(short-life\))", re.I)
+REGION_CHILD_ZH_RE = re.compile(r'"children":"((?:美国（\+1）(?:随机)?|任选国家))"')
+REGION_CHILD_EN_RE = re.compile(
+    r'"children":"((?:United States \(\+1\)(?: Random)?|Any country))"',
+    re.I,
+)
 PRODUCT_LINK_RE = re.compile(
     r'(?:^|\n)([0-9a-f]+):\["\$","\$L[0-9a-f]+",null,\{[^}\n]*'
     r'"href":"([^"]+)"[^}\n]*"children":"([^"]+)"'
@@ -66,13 +81,19 @@ class Product:
     brand: str
     title_zh: str
     title_en: str
+    region_zh: str
+    region_en: str
     validity_zh: str
     validity_en: str
     price: str  # e.g. ¥9.90
     offer_id: str
 
-    def key(self) -> tuple[str, str, str]:
-        return (self.brand, self.price, self.validity_zh)
+    def key(self) -> tuple[str, str, str, str]:
+        return (self.brand, self.price, self.validity_zh, self.region_zh)
+
+    @property
+    def is_short_life(self) -> bool:
+        return "短效" in self.validity_zh or "short-life" in self.validity_en.lower()
 
 
 @dataclass
@@ -138,10 +159,16 @@ def extract_rsc(html: str) -> str:
     return "".join(combined)
 
 
-def normalize_range(text: str, lang: str) -> str:
+def normalize_validity(text: str, lang: str) -> str:
+    minute = MINUTE_RE.search(text)
+    if minute:
+        value = minute.group(1)
+        if lang == "zh":
+            return f"{value} 分钟（短效）"
+        return f"{value} min (short-life)"
     match = RANGE_RE.search(text)
     if not match:
-        raise ParseError(f"could not read a day range from {text!r}")
+        raise ParseError(f"could not read a validity window from {text!r}")
     start, end = match.group(1), match.group(2)
     if lang == "zh":
         return f"{start}–{end} 天（长效）"
@@ -176,90 +203,151 @@ def normalize_product_path(href: str) -> str | None:
     return "/" + match.group(1)
 
 
-def product_links(rsc: str) -> dict[str, tuple[str, str]]:
-    """path -> (flight id, raw title) from the card heading links."""
-    found: dict[str, tuple[str, str]] = {}
-    for match in PRODUCT_LINK_RE.finditer(rsc):
-        path = normalize_product_path(match.group(2))
-        title = match.group(3).strip()
-        if not path or not title or path in found:
-            continue
-        if title in {"返回首页", "Back to home"}:
-            continue
-        found[path] = (match.group(1), title)
-    return found
-
-
-def offer_cards(rsc: str) -> list[dict[str, str]]:
-    """Unique sale offers in homepage order, with path and price."""
-    cards: list[dict[str, str]] = []
+def unique_offer_ids(rsc: str) -> list[str]:
+    ids: list[str] = []
     seen: set[str] = set()
     for match in re.finditer(r'"saleOfferId":"([^"]+)"', rsc):
         offer_id = match.group(1)
-        if offer_id in seen:
-            continue
-        window = rsc[match.start() : match.start() + 280]
-        path_match = re.search(r'"returnPath":"([^"]+)"', window)
-        path = normalize_product_path(path_match.group(1)) if path_match else None
-        if not path:
-            continue
+        if offer_id not in seen:
+            seen.add(offer_id)
+            ids.append(offer_id)
+    return ids
+
+
+def flight_line(rsc: str, flight_id: str) -> str | None:
+    match = re.search(rf"(?:^|\n){re.escape(flight_id)}:(.+)", rsc)
+    if not match:
+        return None
+    return match.group(1).split("\n", 1)[0]
+
+
+def li_window(rsc: str, offer_id: str) -> str | None:
+    match = re.search(rf'\["\$","li","{re.escape(offer_id)}"', rsc)
+    if not match:
+        return None
+    window = rsc[match.start() : match.start() + 6000]
+    nxt = re.search(r'\["\$","li","', window[30:])
+    if nxt:
+        window = window[: 30 + nxt.start()]
+    return window
+
+
+def price_for_offer(rsc: str, offer_id: str, window: str | None) -> str | None:
+    if window:
+        for ref in re.findall(r"\$L([0-9a-f]+)", window):
+            line = flight_line(rsc, ref)
+            if not line:
+                continue
+            found = re.search(r'"children":"(¥[0-9]+(?:\.[0-9]+)?)"', line)
+            if found:
+                return found.group(1)
+    for match in re.finditer(rf'"saleOfferId":"{re.escape(offer_id)}"', rsc):
         behind = re.findall(
             r"¥([0-9]+(?:\.[0-9]+)?)",
             rsc[max(0, match.start() - 400) : match.start()],
         )
-        if not behind:
-            continue
-        seen.add(offer_id)
-        cards.append({"offer_id": offer_id, "path": path, "price": f"¥{behind[-1]}"})
-    return cards
-
-
-def validity_for_card(rsc: str, flight_id: str, title: str, lang: str) -> str | None:
-    pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
-    marker = f'"children":"$L{flight_id}"'
-    pos = rsc.find(marker)
-    if pos >= 0:
-        window = rsc[pos : pos + 800]
-        inline = pattern.search(window)
-        if inline:
-            return normalize_range(inline.group(1), lang)
-        for ref in re.findall(r"\$L([0-9a-f]+)", window):
-            flight = re.search(rf"(?:^|\n){re.escape(ref)}:(.+)", rsc)
-            if not flight:
-                continue
-            nested = pattern.search(flight.group(1)[:300])
-            if nested:
-                return normalize_range(nested.group(1), lang)
-    if RANGE_RE.search(title):
-        return normalize_range(title, lang)
+        if behind:
+            return f"¥{behind[-1]}"
     return None
 
 
+def title_from_window(rsc: str, window: str) -> tuple[str, str] | None:
+    for ref in re.findall(r"\$L([0-9a-f]+)", window):
+        line = flight_line(rsc, ref)
+        if not line:
+            continue
+        href = re.search(r'"href":"([^"]+)"', line)
+        child = re.search(r'"children":"([^"]+)"', line)
+        if not href or not child:
+            continue
+        path = normalize_product_path(href.group(1))
+        title = child.group(1).strip()
+        if not path or not title or title in {"返回首页", "Back to home"}:
+            continue
+        return path, title
+    return None
+
+
+def title_from_return_path(rsc: str, offer_id: str) -> tuple[str, str] | None:
+    for match in re.finditer(rf'"saleOfferId":"{re.escape(offer_id)}"', rsc):
+        window = rsc[match.start() : match.start() + 400]
+        path_match = re.search(r'"returnPath":"([^"]+)"', window)
+        if not path_match:
+            continue
+        path = normalize_product_path(path_match.group(1))
+        if not path:
+            continue
+        for link in PRODUCT_LINK_RE.finditer(rsc):
+            link_path = normalize_product_path(link.group(2))
+            if link_path == path:
+                return path, link.group(3).strip()
+    return None
+
+
+def validity_from_window(rsc: str, window: str, title: str, lang: str) -> str | None:
+    pattern = VALID_CHILD_ZH_RE if lang == "zh" else VALID_CHILD_EN_RE
+    inline = pattern.search(window)
+    if inline:
+        return normalize_validity(inline.group(1), lang)
+    for ref in re.findall(r"\$L([0-9a-f]+)", window):
+        line = flight_line(rsc, ref)
+        if not line:
+            continue
+        nested = pattern.search(line[:400])
+        if nested:
+            return normalize_validity(nested.group(1), lang)
+    if MINUTE_RE.search(title) or RANGE_RE.search(title):
+        return normalize_validity(title, lang)
+    return None
+
+
+def region_from_window(rsc: str, window: str, lang: str, path: str) -> str:
+    pattern = REGION_CHILD_ZH_RE if lang == "zh" else REGION_CHILD_EN_RE
+    inline = pattern.search(window)
+    if inline:
+        return inline.group(1)
+    for ref in re.findall(r"\$L([0-9a-f]+)", window):
+        line = flight_line(rsc, ref)
+        if not line:
+            continue
+        nested = pattern.search(line[:400])
+        if nested:
+            return nested.group(1)
+    if path.endswith("-onetime"):
+        return "任选国家" if lang == "zh" else "Any country"
+    return "美国（+1）" if lang == "zh" else "United States (+1)"
+
+
 def parse_products(rsc: str, lang: str) -> list[dict]:
-    cards = offer_cards(rsc)
-    links = product_links(rsc)
-    if not cards:
+    ids = unique_offer_ids(rsc)
+    if not ids:
         raise ParseError(f"no sale offers parsed from the {lang} homepage")
-    if not links:
-        raise ParseError(f"no product titles parsed from the {lang} homepage")
 
     rows: list[dict] = []
-    for card in cards:
-        link = links.get(card["path"])
-        if not link:
+    for offer_id in ids:
+        window = li_window(rsc, offer_id)
+        title_info = title_from_window(rsc, window) if window else None
+        if not title_info:
+            title_info = title_from_return_path(rsc, offer_id)
+        if not title_info:
             raise ParseError(
-                f"no product title found for offer {card['offer_id']} "
-                f"({card['path']}) on the {lang} homepage"
+                f"no product title found for offer {offer_id} on the {lang} homepage"
             )
-        flight_id, raw_title = link
-        validity = validity_for_card(rsc, flight_id, raw_title, lang)
+        path, raw_title = title_info
+        price = price_for_offer(rsc, offer_id, window)
+        if not price:
+            raise ParseError(f"no price found for offer {offer_id} ({raw_title})")
+        validity = validity_from_window(rsc, window or "", raw_title, lang)
+        region = region_from_window(rsc, window or "", lang, path)
         rows.append(
             {
                 "brand": product_key(raw_title),
                 "title": display_title(raw_title, lang),
+                "region": region,
                 "validity": validity,
-                "price": card["price"],
-                "offer_id": card["offer_id"],
+                "price": price,
+                "offer_id": offer_id,
+                "path": path,
             }
         )
 
@@ -316,6 +404,8 @@ def collect_facts(zh_html: str, en_html: str, checked_on: str) -> SiteFacts:
                 brand=zh_row["brand"],
                 title_zh=zh_row["title"],
                 title_en=en_row["title"],
+                region_zh=zh_row["region"],
+                region_en=en_row["region"],
                 validity_zh=zh_row["validity"],
                 validity_en=en_row["validity"],
                 price=zh_row["price"],
@@ -375,19 +465,25 @@ def render_stats_en(facts: SiteFacts) -> str:
 
 
 def render_intro_zh(facts: SiteFacts) -> str:
+    short_n = sum(1 for product in facts.products if product.is_short_life)
+    long_n = len(facts.products) - short_n
     return (
         f"截至 {facts.checked_on}（Asia/Shanghai）核对，首页共有 {len(facts.products)} 条"
-        "美国（+1）长效自动接码专线，按次计费。各项目均写明：独享美国高质量接码专线，"
+        f"自动接码专线（短效 {short_n} 条、长效 {long_n} 条），按次计费。"
+        "短效项目多为任选国家、按分钟计有效期；长效项目多为美国（+1）实卡。"
         "付款后秒级自动发号，网页实时接收并提取短信验证码。"
     )
 
 
 def render_intro_en(facts: SiteFacts) -> str:
+    short_n = sum(1 for product in facts.products if product.is_short_life)
+    long_n = len(facts.products) - short_n
     return (
         f"As of {facts.checked_on} (Asia/Shanghai), the homepage lists {len(facts.products)} "
-        "dedicated US (+1) long-life, auto-receive lines, billed per use. "
-        "Each line is described as a private, high-quality US route: numbers are issued "
-        "seconds after payment, and codes are extracted live on the page."
+        f"auto-receive lines ({short_n} short-life, {long_n} long-life), billed per use. "
+        "Short-life lines are typically any-country and minute-based; long-life lines are "
+        "mostly dedicated US (+1) SIMs. Numbers are issued seconds after payment, and codes "
+        "are extracted live on the page."
     )
 
 
@@ -398,7 +494,7 @@ def render_table_zh(facts: SiteFacts) -> str:
     ]
     for product in facts.products:
         lines.append(
-            f"| {product.title_zh} | 美国（+1） | {product.validity_zh} | {product.price}/次 |"
+            f"| {product.title_zh} | {product.region_zh} | {product.validity_zh} | {product.price}/次 |"
         )
     return "\n".join(lines)
 
@@ -410,7 +506,7 @@ def render_table_en(facts: SiteFacts) -> str:
     ]
     for product in facts.products:
         lines.append(
-            f"| {product.title_en} | United States (+1) | {product.validity_en} | {product.price} / each |"
+            f"| {product.title_en} | {product.region_en} | {product.validity_en} | {product.price} / each |"
         )
     return "\n".join(lines)
 
@@ -473,7 +569,7 @@ def describe_changes(old_rows: list[str], facts: SiteFacts) -> list[str]:
         re.sub(
             r"\s+",
             " ",
-            f"| {p.title_zh} | 美国（+1） | {p.validity_zh} | {p.price}/次 |",
+            f"| {p.title_zh} | {p.region_zh} | {p.validity_zh} | {p.price}/次 |",
         )
         for p in facts.products
     ]
@@ -499,11 +595,15 @@ def describe_changes(old_rows: list[str], facts: SiteFacts) -> list[str]:
         lines.append("- 已根据官网公开页面刷新 README 中的项目与价格信息。")
         lines.append("- Refreshed product and price facts in the READMEs from the official site.")
 
+    short_n = sum(1 for product in facts.products if product.is_short_life)
+    long_n = len(facts.products) - short_n
     snapshot = "；".join(
-        f"{p.title_zh} {p.price}/次（{p.validity_zh}）" for p in facts.products
+        f"{p.title_zh} {p.price}/次（{p.region_zh}，{p.validity_zh}）"
+        for p in facts.products
     )
     lines.append(
-        f"- 当前在售 {len(facts.products)} 条美国（+1）专线 / Current US (+1) lines: {snapshot}。"
+        f"- 当前在售 {len(facts.products)} 条专线（短效 {short_n} / 长效 {long_n}）"
+        f" / Current lines ({short_n} short-life / {long_n} long-life): {snapshot}。"
     )
     lines.append(
         f"- 官网统计 / Official stats: 发号响应速度 {facts.response}，实卡通过率 {facts.pass_rate}"
