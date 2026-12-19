@@ -4,6 +4,13 @@ Dates use Asia/Shanghai. A daily GitHub Action (`scripts/update_readme.py`) chec
 
 日期按 Asia/Shanghai。每日 GitHub Action 会核对官网公开信息并追加记录；若价格与项目无变化，也会写明当日已核对。
 
+## 2026-12-20
+
+- 已核对官网（https://smshub.lol/），在售项目、价格、有效期与公开统计数据无变化。
+- Checked the official site (https://smshub.lol/); listed products, prices, validity windows, and published stats are unchanged.
+- 当前在售 13 条专线（短效 5 / 长效 8） / Current lines (5 short-life / 8 long-life): ChatGPT / Codex 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Claude 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Gmail / Google / YouTube 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Apple 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；TikTok 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；ChatGPT / Codex 专属接码 ¥12.90/次（美国（+1），1–30 天（长效））；Claude 专属接码 ¥12.90/次（美国（+1），21–30 天（长效））；Gmail / Google / YouTube ¥12.90/次（美国（+1），2–91 天（长效））；Apple ¥12.90/次（美国（+1）随机，11–20 天（长效））；Instagram ¥12.90/次（美国（+1），20–30 天（长效））；Facebook ¥12.90/次（美国（+1），31–90 天（长效））；Stripe ¥18.80/次（美国（+1），2–15 天（长效））；TikTok ¥12.90/次（美国（+1），16–30 天（长效））。
+- 官网统计 / Official stats: 发号响应速度 1.2s，实卡通过率 99.6%，99.6% SLA。
+
 ## 2026-12-19
 
 - 已核对官网（https://smshub.lol/），在售项目、价格、有效期与公开统计数据无变化。
