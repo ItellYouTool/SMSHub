@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-22 09:22 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-22 15:14 Asia/Shanghai -->
 [English](README.en.md) | 中文
 
 # ChatGPT / Codex 海外手机号接码（接验证码）
@@ -26,7 +26,7 @@ SMSHub 提供美国（+1）长效自动接码专线，用于海外平台与 AI �
 ## 支持哪些项目
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-截至 2026-12-22（Asia/Shanghai）核对，首页共有 13 条自动接码专线（短效 5 条、长效 8 条），按次计费。短效项目多为任选国家、按分钟计有效期；长效项目多为美国（+1）实卡。付款后秒级自动发号，网页实时接收并提取短信验证码。
+截至 2026-12-22（Asia/Shanghai）核对，首页共有 14 条自动接码专线（短效 5 条、长效 9 条），按次计费。短效项目多为任选国家、按分钟计有效期；长效项目多为美国（+1）实卡。付款后秒级自动发号，网页实时接收并提取短信验证码。
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
@@ -45,6 +45,7 @@ SMSHub 提供美国（+1）长效自动接码专线，用于海外平台与 AI �
 | Facebook | 美国（+1） | 31–90 天（长效） | ¥12.90/次 |
 | Stripe | 美国（+1） | 2–15 天（长效） | ¥18.80/次 |
 | TikTok | 美国（+1） | 16–30 天（长效） | ¥12.90/次 |
+| Cursor | 美国（+1） | 2–24 天（长效） | ¥9.90/次 |
 <!-- SMSHUB:PRODUCTS_TABLE:END -->
 
 具体价格与有效期以 [官网当前展示](https://smshub.lol/) 为准。
