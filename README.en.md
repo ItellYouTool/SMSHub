@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-23 07:48 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-23 15:13 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -35,7 +35,7 @@ As of 2026-12-23 (Asia/Shanghai), the homepage lists 14 auto-receive lines (5 sh
 | Gmail / Google / YouTube One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | Apple One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | TikTok Single Phone Verification Code | Any country | 20 min (short-life) | ¥7.90 / each |
-| ChatGPT / Codex Dedicated Phone Verification | United States (+1) | 1–30 days (long-life) | ¥12.90 / each |
+| ChatGPT / Codex Dedicated Phone Verification | United States (+1) | 1–30 days (long-life) | ¥9.90 / each |
 | Dedicated Claude SMS Verification | United States (+1) | 5–30 days (long-life) | ¥12.90 / each |
 | Gmail / Google / YouTube | United States (+1) | 16–26 days (long-life) | ¥12.90 / each |
 | Apple | United States (+1) Random | 11–20 days (long-life) | ¥12.90 / each |
