@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-23 22:53 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-24 07:43 Asia/Shanghai -->
 [English](README.en.md) | 中文
 
 # ChatGPT / Codex 海外手机号接码（接验证码）
@@ -26,7 +26,7 @@ SMSHub 提供美国（+1）长效自动接码专线，用于海外平台与 AI �
 ## 支持哪些项目
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-截至 2026-12-23（Asia/Shanghai）核对，首页共有 14 条自动接码专线（短效 5 条、长效 9 条），按次计费。短效项目多为任选国家、按分钟计有效期；长效项目多为美国（+1）实卡。付款后秒级自动发号，网页实时接收并提取短信验证码。
+截至 2026-12-24（Asia/Shanghai）核对，首页共有 14 条自动接码专线（短效 5 条、长效 9 条），按次计费。短效项目多为任选国家、按分钟计有效期；长效项目多为美国（+1）实卡。付款后秒级自动发号，网页实时接收并提取短信验证码。
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
