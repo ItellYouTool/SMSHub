@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-24 07:43 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-24 15:26 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -24,13 +24,14 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2026-12-24 (Asia/Shanghai), the homepage lists 14 auto-receive lines (5 short-life, 9 long-life), billed per use. Short-life lines are typically any-country and minute-based; long-life lines are mostly dedicated US (+1) SIMs. Numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2026-12-24 (Asia/Shanghai), the homepage lists 15 auto-receive lines (6 short-life, 9 long-life), billed per use. Short-life lines are typically any-country and minute-based; long-life lines are mostly dedicated US (+1) SIMs. Numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
 | Project | Region | Validity | Price |
 | --- | --- | --- | --- |
 | ChatGPT / Codex One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
+| WhatsApp Short-Term Registration | Any country | 20 min (short-life) | ¥14.80 / each |
 | Claude One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | Gmail / Google / YouTube One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | Apple One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
@@ -38,12 +39,12 @@ As of 2026-12-24 (Asia/Shanghai), the homepage lists 14 auto-receive lines (5 sh
 | ChatGPT / Codex Dedicated Phone Verification | United States (+1) | 1–30 days (long-life) | ¥9.90 / each |
 | Dedicated Claude SMS Verification | United States (+1) | 5–30 days (long-life) | ¥12.90 / each |
 | Gmail / Google / YouTube | United States (+1) | 16–26 days (long-life) | ¥12.90 / each |
+| Cursor | United States (+1) | 2–24 days (long-life) | ¥9.90 / each |
 | Apple | United States (+1) Random | 11–20 days (long-life) | ¥12.90 / each |
 | Instagram | United States (+1) | 20–30 days (long-life) | ¥12.90 / each |
 | Facebook | United States (+1) | 31–90 days (long-life) | ¥12.90 / each |
 | Stripe | United States (+1) | 2–15 days (long-life) | ¥18.80 / each |
 | TikTok | United States (+1) | 16–30 days (long-life) | ¥12.90 / each |
-| Cursor | United States (+1) | 2–24 days (long-life) | ¥9.90 / each |
 <!-- SMSHUB:PRODUCTS_TABLE:END -->
 
 Prices and validity windows are those shown on the [official site](https://smshub.lol/) at the time of writing.
