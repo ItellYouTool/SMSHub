@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2026-12-25 03:30 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2026-12-25 15:39 Asia/Shanghai -->
 [English](README.en.md) | 中文
 
 # ChatGPT / Codex 海外手机号接码（接验证码）
