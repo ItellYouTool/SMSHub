@@ -42,6 +42,9 @@ Dates use Asia/Shanghai. A daily GitHub Action (`scripts/update_readme.py`) chec
     - `| TikTok | 美国（+1） | 16–30 天（长效） | ¥12.90/次 |`
 - 当前在售 16 条专线（短效 7 / 长效 9） / Current lines (7 short-life / 9 long-life): ChatGPT / Codex 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Whatsapp 短效注册 ¥14.80/次（任选国家，20 分钟（短效））；Claude 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Gmail / Google / YouTube 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；Telegram 单次接码 ¥14.90/次（任选国家，20 分钟（短效））；Apple 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；TikTok 单次接码 ¥7.90/次（任选国家，20 分钟（短效））；ChatGPT / Codex 专属接码 ¥12.90/次（美国（+1），1–30 天（长效））；Claude 专属接码 ¥12.90/次（美国（+1），5–30 天（长效））；Gmail / Google / YouTube ¥12.90/次（美国（+1），16–26 天（长效））；Cursor / Grok ¥9.90/次（美国（+1），2–24 天（长效））；Apple ¥12.90/次（美国（+1）随机，11–20 天（长效））；Instagram ¥12.90/次（美国（+1），20–30 天（长效））；Facebook ¥12.90/次（美国（+1），31–90 天（长效））；Stripe ¥18.80/次（美国（+1），2–15 天（长效））；TikTok ¥12.90/次（美国（+1），16–30 天（长效））。
 - 官网统计 / Official stats: 发号响应速度 1.2s，实卡通过率 99.6%，99.6% SLA。
+- 已核对官网（https://smshub.lol/），在售项目、价格、有效期与公开统计数据无变化。
+- Checked the official site (https://smshub.lol/); listed products, prices, validity windows, and published stats are unchanged.
+
 
 ## 2026-12-25
 
