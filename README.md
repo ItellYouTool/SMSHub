@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2027-01-02 04:51 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2027-01-02 15:43 Asia/Shanghai -->
 [English](README.en.md) | 中文
 
 # ChatGPT / Codex 海外手机号接码（接验证码）
@@ -40,7 +40,7 @@ SMSHub 提供美国（+1）长效自动接码专线，用于海外平台与 AI �
 | Telegram 单次 | 任选国家 | 20 分钟（短效） | ¥14.90/次 |
 | Apple 单次 | 任选国家 | 20 分钟（短效） | ¥7.90/次 |
 | TikTok 单次 | 任选国家 | 20 分钟（短效） | ¥7.90/次 |
-| ChatGPT / Codex 专属 | 美国（+1） | 1–30 天（长效） | ¥12.90/次 |
+| ChatGPT / Codex 专属 | 美国（+1） | 11–30 天（长效） | ¥14.90/次 |
 | Meta/Muse随机分配 | 美国（+1） | 2–30 天（长效） | ¥9.90/次 |
 | Claude 专属 | 美国（+1） | 5–30 天（长效） | ¥12.90/次 |
 | Gmail / Google / YouTube | 美国（+1） | 16–26 天（长效） | ¥12.90/次 |
