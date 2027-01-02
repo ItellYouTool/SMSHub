@@ -1,4 +1,4 @@
-<!-- SMSHUB:CHECKED 2027-01-02 15:43 Asia/Shanghai -->
+<!-- SMSHUB:CHECKED 2027-01-02 21:16 Asia/Shanghai -->
 [中文](README.md) | English
 
 # What is SMSHub? A US real-SIM SMS verification platform
@@ -24,13 +24,17 @@ If the system cannot issue a number — for example when a line is out of stock 
 ## Which projects are supported?
 
 <!-- SMSHUB:PRODUCTS_INTRO:START -->
-As of 2027-01-02 (Asia/Shanghai), the homepage lists 18 auto-receive lines (8 short-life, 10 long-life), billed per use. Short-life lines are typically any-country and minute-based; long-life lines are mostly dedicated US (+1) SIMs. Numbers are issued seconds after payment, and codes are extracted live on the page.
+As of 2027-01-02 (Asia/Shanghai), the homepage lists 21 auto-receive lines (11 short-life, 10 long-life), billed per use. Short-life lines are typically any-country and minute-based; long-life lines are mostly dedicated US (+1) SIMs. Numbers are issued seconds after payment, and codes are extracted live on the page.
 <!-- SMSHUB:PRODUCTS_INTRO:END -->
 
 <!-- SMSHUB:PRODUCTS_TABLE:START -->
 | Project | Region | Validity | Price |
 | --- | --- | --- | --- |
+| ChatGPT / Codex Special One-Time Offer | Any country | 15 min (short-life) | ¥5.90 / each |
+| WhatsApp One-Time Special | Any country | 15 min (short-life) | ¥9.90 / each |
+| Telegram One-Time Special | Any country | 15 min (short-life) | ¥9.90 / each |
 | ChatGPT / Codex One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
+| ChatGPT / Codex Dedicated SMS Verification Code | United States (+1) | 11–30 days (long-life) | ¥14.90 / each |
 | Meta/Muse Single SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | WhatsApp Short-Term Registration | Any country | 20 min (short-life) | ¥14.80 / each |
 | Claude One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
@@ -38,7 +42,6 @@ As of 2027-01-02 (Asia/Shanghai), the homepage lists 18 auto-receive lines (8 sh
 | Telegram One-Time SMS Verification | Any country | 20 min (short-life) | ¥14.90 / each |
 | Apple One-Time SMS Verification | Any country | 20 min (short-life) | ¥7.90 / each |
 | TikTok Single Phone Verification Code | Any country | 20 min (short-life) | ¥7.90 / each |
-| ChatGPT / Codex Dedicated SMS Verification Code | United States (+1) | 11–30 days (long-life) | ¥14.90 / each |
 | Meta/MuseRandom Allocation | United States (+1) | 2–30 days (long-life) | ¥9.90 / each |
 | Dedicated Claude SMS Verification | United States (+1) | 5–30 days (long-life) | ¥12.90 / each |
 | Gmail / Google / YouTube | United States (+1) | 16–26 days (long-life) | ¥12.90 / each |
